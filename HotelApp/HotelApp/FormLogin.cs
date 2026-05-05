@@ -1,5 +1,7 @@
 using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.IO;
 using System.Windows.Forms;
 using MySql.Data.MySqlClient;
 
@@ -19,72 +21,176 @@ namespace HotelApp
 
         public FormLogin()
         {
-            Text = "Logic Grand Hotel — เข้าสู่ระบบ";
-            Size = new Size(440, 380);
+            Text = "Logic Grand Hotel — Sign In";
+            Size = new Size(900, 560);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
-            BackColor = Color.FromArgb(28, 37, 65);
+            BackColor = AppTheme.BgSidebar;
 
-            // ── Title ──
-            var lblTitle = new Label
+            // ── Gradient background ──
+            Paint += (s, e) =>
             {
-                Text = "🏨  Logic Grand Hotel",
-                Font = new Font("Segoe UI", 16f, FontStyle.Bold),
+                using var brush = new LinearGradientBrush(
+                    ClientRectangle,
+                    Color.FromArgb(15, 23, 42),
+                    Color.FromArgb(30, 58, 95),
+                    LinearGradientMode.ForwardDiagonal);
+                e.Graphics.FillRectangle(brush, ClientRectangle);
+            };
+
+            // ── Left branding panel ──
+            var pnlBrand = new Panel
+            {
+                Location = new Point(60, 140),
+                Size = new Size(340, 280),
+                BackColor = Color.Transparent,
+            };
+
+            // ── Light rounded background for logo ──
+            var pnlLogoBg = new Panel
+            {
+                Size = new Size(140, 140),
+                Location = new Point(0, 0),
+                BackColor = Color.Transparent,
+            };
+            pnlLogoBg.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using var path = AppTheme.GetRoundedRect(new Rectangle(0, 0, 138, 138), 20);
+                using var brush = new SolidBrush(Color.FromArgb(220, 255, 255, 255));
+                e.Graphics.FillPath(brush, path);
+            };
+
+            // ── Logo image ──
+            var picLogo = new PictureBox
+            {
+                Size = new Size(100, 100),
+                Location = new Point(20, 20),
+                BackColor = Color.Transparent,
+                SizeMode = PictureBoxSizeMode.Zoom,
+            };
+            var logoPath = Path.Combine(Application.StartupPath, "logo.png");
+            if (File.Exists(logoPath))
+                picLogo.Image = Image.FromFile(logoPath);
+
+            var lblBrand = new Label
+            {
+                Text = "Logic Grand\nHotel",
+                Font = new Font("Segoe UI", 32f, FontStyle.Bold),
                 ForeColor = Color.White,
                 AutoSize = true,
-                Location = new Point(72, 28)
+                Location = new Point(0, 160),
             };
 
-            var lblSubtitle = new Label
+            pnlLogoBg.Controls.Add(picLogo);
+            pnlBrand.Controls.AddRange(new Control[] { pnlLogoBg, lblBrand });
+
+            // ── Right login card ──
+            var pnlCard = new Panel
             {
-                Text = "Hotel Management System",
-                Font = new Font("Segoe UI", 9f),
-                ForeColor = Color.FromArgb(140, 165, 210),
+                Location = new Point(480, 60),
+                Size = new Size(360, 430),
+                BackColor = Color.Transparent,
+            };
+            pnlCard.Paint += (s, e) =>
+            {
+                AppTheme.PaintRoundedPanel(pnlCard, e, AppTheme.CardRadius, AppTheme.BgSurface);
+            };
+
+            var lblSignIn = new Label
+            {
+                Text = "Sign In",
+                Font = new Font("Segoe UI", 20f, FontStyle.Bold),
+                ForeColor = AppTheme.TextPrimary,
                 AutoSize = true,
-                Location = new Point(120, 62)
+                Location = new Point(36, 36),
             };
-
-            // ── Input panel ──
-            var pnlInput = new Panel
+            var lblSignInSub = new Label
             {
-                Location = new Point(50, 100),
-                Size = new Size(330, 220),
-                BackColor = Color.FromArgb(238, 242, 250)
+                Text = "Enter your credentials to continue",
+                Font = AppTheme.FontBody,
+                ForeColor = AppTheme.TextSecondary,
+                AutoSize = true,
+                Location = new Point(36, 72),
             };
 
-            var lblID = new Label { Text = "รหัสพนักงาน", Location = new Point(25, 25), AutoSize = true, Font = new Font("Segoe UI", 9.5f) };
-            txtStaffID = new TextBox { Location = new Point(25, 48), Size = new Size(280, 28), Font = new Font("Segoe UI", 11f) };
+            var lblID = new Label
+            {
+                Text = "Staff ID",
+                Font = AppTheme.FontBodyBold,
+                ForeColor = AppTheme.TextPrimary,
+                AutoSize = true,
+                Location = new Point(36, 120),
+            };
+            txtStaffID = new TextBox
+            {
+                Location = new Point(36, 144),
+                Size = new Size(288, 34),
+                Font = new Font("Segoe UI", 11f),
+                BorderStyle = BorderStyle.FixedSingle,
+                BackColor = AppTheme.BgInput,
+            };
 
-            var lblPW = new Label { Text = "รหัสผ่าน", Location = new Point(25, 85), AutoSize = true, Font = new Font("Segoe UI", 9.5f) };
-            txtPassword = new TextBox { Location = new Point(25, 108), Size = new Size(280, 28), PasswordChar = '●', Font = new Font("Segoe UI", 11f) };
+            var lblPW = new Label
+            {
+                Text = "Password",
+                Font = AppTheme.FontBodyBold,
+                ForeColor = AppTheme.TextPrimary,
+                AutoSize = true,
+                Location = new Point(36, 195),
+            };
+            txtPassword = new TextBox
+            {
+                Location = new Point(36, 219),
+                Size = new Size(288, 34),
+                PasswordChar = '\u25CF',
+                Font = new Font("Segoe UI", 11f),
+                BorderStyle = BorderStyle.FixedSingle,
+                BackColor = AppTheme.BgInput,
+            };
 
             var lblError = new Label
             {
                 Text = "",
-                Location = new Point(25, 145),
-                Size = new Size(280, 20),
-                ForeColor = Color.FromArgb(200, 50, 50),
-                Font = new Font("Segoe UI", 8.5f)
+                Location = new Point(36, 268),
+                Size = new Size(288, 22),
+                ForeColor = AppTheme.Danger,
+                Font = AppTheme.FontCaption,
             };
 
             var btnLogin = new Button
             {
-                Text = "เข้าสู่ระบบ",
-                Location = new Point(25, 170),
-                Size = new Size(280, 38),
+                Text = "Sign In",
+                Location = new Point(36, 300),
+                Size = new Size(288, 44),
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(44, 90, 170),
-                ForeColor = Color.White,
+                BackColor = AppTheme.Primary,
+                ForeColor = AppTheme.TextOnPrimary,
                 Font = new Font("Segoe UI", 11f, FontStyle.Bold),
-                Cursor = Cursors.Hand
+                Cursor = Cursors.Hand,
             };
             btnLogin.FlatAppearance.BorderSize = 0;
+            btnLogin.FlatAppearance.MouseOverBackColor = AppTheme.PrimaryHover;
+            btnLogin.FlatAppearance.MouseDownBackColor = AppTheme.PrimaryDark;
 
-            pnlInput.Controls.AddRange(new Control[] { lblID, txtStaffID, lblPW, txtPassword, lblError, btnLogin });
+            var lblFooter = new Label
+            {
+                Text = "v2.0  Enterprise Edition",
+                Font = AppTheme.FontSmall,
+                ForeColor = AppTheme.TextMuted,
+                AutoSize = true,
+                Location = new Point(120, 370),
+            };
 
-            Controls.AddRange(new Control[] { lblTitle, lblSubtitle, pnlInput });
+            pnlCard.Controls.AddRange(new Control[]
+            {
+                lblSignIn, lblSignInSub, lblID, txtStaffID,
+                lblPW, txtPassword, lblError, btnLogin, lblFooter
+            });
+
+            Controls.AddRange(new Control[] { pnlBrand, pnlCard });
 
             // ── Enter key → login ──
             AcceptButton = btnLogin;
@@ -95,7 +201,7 @@ namespace HotelApp
 
                 if (string.IsNullOrWhiteSpace(txtStaffID.Text) || string.IsNullOrWhiteSpace(txtPassword.Text))
                 {
-                    lblError.Text = "⚠ กรุณากรอกรหัสพนักงานและรหัสผ่าน";
+                    lblError.Text = "Please enter both Staff ID and Password";
                     return;
                 }
 
@@ -121,14 +227,14 @@ namespace HotelApp
                     }
                     else
                     {
-                        lblError.Text = "❌ รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง";
+                        lblError.Text = "Invalid Staff ID or Password";
                         txtPassword.Clear();
                         txtPassword.Focus();
                     }
                 }
                 catch (Exception ex)
                 {
-                    lblError.Text = "⚠ เชื่อมต่อ DB ไม่ได้";
+                    lblError.Text = "Database connection failed";
                     MessageBox.Show("Database Error: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             };

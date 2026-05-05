@@ -13,19 +13,19 @@ namespace HotelApp
         public FormService()
         {
             Text = "Services";
-            BackColor = Color.FromArgb(238, 242, 250);
+            BackColor = AppTheme.BgMain;
 
-            var btnAdd = CreateBtn("➕  เพิ่มบริการ", Color.FromArgb(34, 130, 80), 130);
-            var btnEdit = CreateBtn("✏️  แก้ไข", Color.FromArgb(44, 90, 170));
-            var btnToggle = CreateBtn("🔄  เปิด/ปิด", Color.FromArgb(140, 100, 20), 110);
-            var btnDel = CreateBtn("🗑️  ลบ", Color.FromArgb(180, 50, 50));
+            var btnAdd = CreateBtn("  Add Service", AppTheme.Success, 140);
+            var btnEdit = CreateBtn("  Edit", AppTheme.Primary);
+            var btnToggle = CreateBtn("  Toggle", AppTheme.Warning);
+            var btnDel = CreateBtn("  Delete", AppTheme.Danger);
 
             dgv = CreateDataGrid();
             txtSearch = new TextBox();
             txtSearch.TextChanged += (s, e) => FilterGrid(dgv, txtSearch.Text);
             Controls.Add(dgv);
             Controls.Add(CreateActionBar(btnAdd, btnEdit, btnToggle, btnDel));
-            Controls.Add(CreateHeaderPanel("🛎️  Services — บริการเสริม", txtSearch));
+            Controls.Add(CreateHeaderPanel("Services", txtSearch));
 
             btnAdd.Click += (s, e) => { if (new ServiceDialog().ShowDialog() == DialogResult.OK) LoadData(); };
             btnEdit.Click += (s, e) =>
@@ -92,11 +92,7 @@ namespace HotelApp
         public ServiceDialog(string? id = null)
         {
             _editId = id;
-            Text = id == null ? "เพิ่มบริการ" : "แก้ไขบริการ";
-            Size = new Size(380, 270);
-            StartPosition = FormStartPosition.CenterParent;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            BackColor = Color.WhiteSmoke;
+            AppTheme.StyleDialog(this, id == null ? "Add Service" : "Edit Service", 420, 290);
 
             txtId = new TextBox { Location = new Point(150, 25), Size = new Size(180, 23), ReadOnly = id != null };
             txtName = new TextBox { Location = new Point(150, 65), Size = new Size(180, 23) };
@@ -109,9 +105,10 @@ namespace HotelApp
 
             if (id != null) FillData(id);
 
-            var btnSave = new Button { Text = "💾  บันทึก", Location = new Point(150, 170), Size = new Size(100, 32), BackColor = Color.FromArgb(44, 90, 170), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            btnSave.FlatAppearance.BorderSize = 0;
-            var btnCancel = new Button { Text = "ยกเลิก", Location = new Point(258, 170), Size = new Size(75, 32), FlatStyle = FlatStyle.Flat };
+            var btnSave = AppTheme.CreateButton("  Save", AppTheme.Primary, AppTheme.TextOnPrimary, 100, 34);
+            btnSave.Location = new Point(160, 170);
+            var btnCancel = AppTheme.CreateOutlineButton("Cancel", AppTheme.TextSecondary, 90, 34);
+            btnCancel.Location = new Point(268, 170);
             btnSave.Click += Save;
             btnCancel.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
             Controls.AddRange(new Control[] { btnSave, btnCancel });

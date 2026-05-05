@@ -16,8 +16,8 @@ namespace HotelApp
         {
             _editGuestId = guestId;
             InitializeComponent();
-            this.Text = "แก้ไขข้อมูลลูกค้า";
-            btnSave.Text = "💾 บันทึกการแก้ไข";
+            this.Text = "Edit Guest";
+            btnSave.Text = "  Update";
             LoadExistingData(guestId);
         }
 

@@ -13,11 +13,11 @@ namespace HotelApp
         public FormGuest()
         {
             Text = "Guests";
-            BackColor = Color.FromArgb(238, 242, 250);
+            BackColor = AppTheme.BgMain;
 
-            var btnAdd = CreateBtn("➕  เพิ่มลูกค้า", Color.FromArgb(34, 130, 80), 130);
-            var btnEdit = CreateBtn("✏️  แก้ไข", Color.FromArgb(44, 90, 170));
-            var btnDel = CreateBtn("🗑️  ลบ", Color.FromArgb(180, 50, 50));
+            var btnAdd = CreateBtn("  Add Guest", AppTheme.Success, 130);
+            var btnEdit = CreateBtn("  Edit", AppTheme.Primary);
+            var btnDel = CreateBtn("  Delete", AppTheme.Danger);
 
             dgv = CreateDataGrid();
             txtSearch = new TextBox();
@@ -25,7 +25,7 @@ namespace HotelApp
 
             Controls.Add(dgv);
             Controls.Add(CreateActionBar(btnAdd, btnEdit, btnDel));
-            Controls.Add(CreateHeaderPanel("👥  Guests — จัดการลูกค้า", txtSearch));
+            Controls.Add(CreateHeaderPanel("Guests", txtSearch));
 
             btnAdd.Click += (s, e) => { if (new FormAddGuest().ShowDialog() == DialogResult.OK) LoadData(); };
             btnEdit.Click += (s, e) =>

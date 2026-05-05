@@ -122,22 +122,33 @@
             // 
             // btnCancel
             // 
+            btnCancel.FlatStyle = FlatStyle.Flat;
+            btnCancel.FlatAppearance.BorderColor = AppTheme.TextSecondary;
+            btnCancel.FlatAppearance.BorderSize = 1;
+            btnCancel.BackColor = Color.Transparent;
+            btnCancel.ForeColor = AppTheme.TextSecondary;
+            btnCancel.Font = AppTheme.FontButton;
+            btnCancel.Cursor = Cursors.Hand;
             btnCancel.Location = new Point(307, 395);
             btnCancel.Name = "btnCancel";
-            btnCancel.Size = new Size(101, 23);
+            btnCancel.Size = new Size(101, 34);
             btnCancel.TabIndex = 14;
             btnCancel.Text = "Cancel";
-            btnCancel.UseVisualStyleBackColor = true;
             // 
             // btnSave
             // 
-            btnSave.BackColor = Color.Navy;
-            btnSave.ForeColor = SystemColors.Menu;
+            btnSave.FlatStyle = FlatStyle.Flat;
+            btnSave.FlatAppearance.BorderSize = 0;
+            btnSave.FlatAppearance.MouseOverBackColor = AppTheme.PrimaryHover;
+            btnSave.BackColor = AppTheme.Primary;
+            btnSave.ForeColor = AppTheme.TextOnPrimary;
+            btnSave.Font = AppTheme.FontButton;
+            btnSave.Cursor = Cursors.Hand;
             btnSave.Location = new Point(429, 395);
             btnSave.Name = "btnSave";
-            btnSave.Size = new Size(101, 23);
+            btnSave.Size = new Size(101, 34);
             btnSave.TabIndex = 15;
-            btnSave.Text = "SAVE";
+            btnSave.Text = "  Save";
             btnSave.UseVisualStyleBackColor = false;
             btnSave.Click += btnSave_Click;
             // 
@@ -155,7 +166,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = SystemColors.Control;
+            BackColor = AppTheme.BgDialog;
             ClientSize = new Size(800, 450);
             Controls.Add(pictureBox1);
             Controls.Add(btnSave);

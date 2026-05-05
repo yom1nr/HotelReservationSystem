@@ -14,11 +14,11 @@ namespace HotelApp
         public FormRoom()
         {
             Text = "Rooms";
-            BackColor = Color.FromArgb(238, 242, 250);
+            BackColor = AppTheme.BgMain;
 
-            var btnAdd = CreateBtn("➕  เพิ่มห้อง", Color.FromArgb(34, 130, 80));
-            var btnEdit = CreateBtn("✏️  แก้ไข", Color.FromArgb(44, 90, 170));
-            var btnDel = CreateBtn("🗑️  ลบ", Color.FromArgb(180, 50, 50));
+            var btnAdd = CreateBtn("  Add Room", AppTheme.Success);
+            var btnEdit = CreateBtn("  Edit", AppTheme.Primary);
+            var btnDel = CreateBtn("  Delete", AppTheme.Danger);
 
             dgv = CreateDataGrid();
             dgv.CellFormatting += Dgv_CellFormatting;
@@ -27,7 +27,7 @@ namespace HotelApp
 
             Controls.Add(dgv);
             Controls.Add(CreateActionBar(btnAdd, btnEdit, btnDel));
-            Controls.Add(CreateHeaderPanel("🛏️  Rooms — จัดการห้องพัก", txtSearch));
+            Controls.Add(CreateHeaderPanel("Rooms", txtSearch));
 
             btnAdd.Click += (s, e) => { if (new RoomDialog().ShowDialog() == DialogResult.OK) LoadData(); };
             btnEdit.Click += (s, e) =>
@@ -69,10 +69,10 @@ namespace HotelApp
             {
                 e.CellStyle.ForeColor = e.Value.ToString() switch
                 {
-                    "Available" => Color.FromArgb(30, 130, 60),
-                    "Occupied" => Color.FromArgb(180, 50, 50),
-                    "Maintenance" => Color.FromArgb(180, 130, 0),
-                    _ => Color.Black
+                    "Available" => AppTheme.Success,
+                    "Occupied" => AppTheme.Danger,
+                    "Maintenance" => AppTheme.Warning,
+                    _ => AppTheme.TextPrimary
                 };
                 e.CellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             }
@@ -98,11 +98,7 @@ namespace HotelApp
         public RoomDialog(string? roomId = null)
         {
             _editId = roomId;
-            Text = roomId == null ? "เพิ่มห้องพัก" : "แก้ไขห้องพัก";
-            Size = new Size(400, 300);
-            StartPosition = FormStartPosition.CenterParent;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            BackColor = Color.WhiteSmoke;
+            AppTheme.StyleDialog(this, roomId == null ? "Add Room" : "Edit Room", 440, 340);
 
             var lblId = new Label { Text = "รหัสห้อง", Location = new Point(30, 30), AutoSize = true };
             txtRoomID = new TextBox { Location = new Point(150, 27), Size = new Size(180, 23), ReadOnly = roomId != null };
@@ -117,9 +113,10 @@ namespace HotelApp
             LoadRoomTypes();
             if (roomId != null) FillData(roomId);
 
-            var btnSave = new Button { Text = "💾  บันทึก", Location = new Point(150, 210), Size = new Size(90, 30), BackColor = Color.FromArgb(44, 90, 170), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            btnSave.FlatAppearance.BorderSize = 0;
-            var btnCancel = new Button { Text = "ยกเลิก", Location = new Point(250, 210), Size = new Size(80, 30), FlatStyle = FlatStyle.Flat };
+            var btnSave = AppTheme.CreateButton("  Save", AppTheme.Primary, AppTheme.TextOnPrimary, 100, 34);
+            btnSave.Location = new Point(160, 220);
+            var btnCancel = AppTheme.CreateOutlineButton("Cancel", AppTheme.TextSecondary, 90, 34);
+            btnCancel.Location = new Point(268, 220);
             btnCancel.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
             btnSave.Click += Save;
 

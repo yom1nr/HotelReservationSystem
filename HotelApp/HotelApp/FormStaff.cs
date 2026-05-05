@@ -13,19 +13,19 @@ namespace HotelApp
         public FormStaff()
         {
             Text = "Staff";
-            BackColor = Color.FromArgb(238, 242, 250);
+            BackColor = AppTheme.BgMain;
 
-            var btnAdd = CreateBtn("➕  เพิ่มพนักงาน", Color.FromArgb(34, 130, 80), 140);
-            var btnEdit = CreateBtn("✏️  แก้ไข", Color.FromArgb(44, 90, 170));
-            var btnToggle = CreateBtn("🔄  เปิด/ปิด", Color.FromArgb(140, 100, 20), 110);
-            var btnDel = CreateBtn("🗑️  ลบ", Color.FromArgb(180, 50, 50));
+            var btnAdd = CreateBtn("  Add Staff", AppTheme.Success, 140);
+            var btnEdit = CreateBtn("  Edit", AppTheme.Primary);
+            var btnToggle = CreateBtn("  Toggle", AppTheme.Warning);
+            var btnDel = CreateBtn("  Delete", AppTheme.Danger);
 
             dgv = CreateDataGrid();
             txtSearch = new TextBox();
             txtSearch.TextChanged += (s, e) => FilterGrid(dgv, txtSearch.Text);
             Controls.Add(dgv);
             Controls.Add(CreateActionBar(btnAdd, btnEdit, btnToggle, btnDel));
-            Controls.Add(CreateHeaderPanel("👔  Staff — จัดการพนักงาน", txtSearch));
+            Controls.Add(CreateHeaderPanel("Staff", txtSearch));
 
             btnAdd.Click += (s, e) => { if (new StaffDialog().ShowDialog() == DialogResult.OK) LoadData(); };
             btnEdit.Click += (s, e) =>
@@ -97,11 +97,7 @@ namespace HotelApp
         public StaffDialog(string? id = null)
         {
             _editId = id;
-            Text = id == null ? "เพิ่มพนักงาน" : "แก้ไขพนักงาน";
-            Size = new Size(420, 360);
-            StartPosition = FormStartPosition.CenterParent;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            BackColor = Color.WhiteSmoke;
+            AppTheme.StyleDialog(this, id == null ? "Add Staff" : "Edit Staff", 460, 380);
 
             int cx = 155, w = 215;
             void Lbl(string t, int y) => Controls.Add(new Label { Text = t, Location = new Point(25, y + 3), AutoSize = true });
@@ -120,9 +116,10 @@ namespace HotelApp
             LoadRoles();
             if (id != null) FillData(id);
 
-            var btnSave = new Button { Text = "💾  บันทึก", Location = new Point(cx, 265), Size = new Size(100, 32), BackColor = Color.FromArgb(44, 90, 170), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            btnSave.FlatAppearance.BorderSize = 0;
-            var btnCancel = new Button { Text = "ยกเลิก", Location = new Point(263, 265), Size = new Size(80, 32), FlatStyle = FlatStyle.Flat };
+            var btnSave = AppTheme.CreateButton("  Save", AppTheme.Primary, AppTheme.TextOnPrimary, 110, 36);
+            btnSave.Location = new Point(cx, 275);
+            var btnCancel = AppTheme.CreateOutlineButton("Cancel", AppTheme.TextSecondary, 90, 36);
+            btnCancel.Location = new Point(273, 275);
             btnSave.Click += Save;
             btnCancel.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
             Controls.AddRange(new Control[] { btnSave, btnCancel });

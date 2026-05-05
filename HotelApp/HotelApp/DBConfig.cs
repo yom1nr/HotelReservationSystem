@@ -7,6 +7,6 @@ namespace HotelApp
     public static class DBConfig
     {
         public static string ConnectionString =>
-            "server=localhost;port=3307;user=yom1nr75;password=MAyom0900;database=hotel_management;";
+            "server=localhost;port=3306;user=root;password=;database=hotel_management;";
     }
 }

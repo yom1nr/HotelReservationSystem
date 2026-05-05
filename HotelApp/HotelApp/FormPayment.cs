@@ -13,18 +13,18 @@ namespace HotelApp
         public FormPayment()
         {
             Text = "Payments";
-            BackColor = Color.FromArgb(238, 242, 250);
+            BackColor = AppTheme.BgMain;
 
-            var btnAdd = CreateBtn("➕  บันทึกชำระ", Color.FromArgb(34, 130, 80), 135);
-            var btnEdit = CreateBtn("✏️  แก้ไข", Color.FromArgb(44, 90, 170));
-            var btnDel = CreateBtn("🗑️  ลบ", Color.FromArgb(180, 50, 50));
+            var btnAdd = CreateBtn("  Record Payment", AppTheme.Success, 150);
+            var btnEdit = CreateBtn("  Edit", AppTheme.Primary);
+            var btnDel = CreateBtn("  Delete", AppTheme.Danger);
 
             dgv = CreateDataGrid();
             txtSearch = new TextBox();
             txtSearch.TextChanged += (s, e) => FilterGrid(dgv, txtSearch.Text);
             Controls.Add(dgv);
             Controls.Add(CreateActionBar(btnAdd, btnEdit, btnDel));
-            Controls.Add(CreateHeaderPanel("💳  Payments — การชำระเงิน", txtSearch));
+            Controls.Add(CreateHeaderPanel("Payments", txtSearch));
 
             btnAdd.Click += (s, e) => { if (new PaymentDialog().ShowDialog() == DialogResult.OK) LoadData(); };
             btnEdit.Click += (s, e) =>
@@ -88,11 +88,7 @@ namespace HotelApp
         public PaymentDialog(string? payId = null)
         {
             _editId = payId;
-            Text = payId == null ? "บันทึกการชำระเงิน" : "แก้ไขการชำระเงิน";
-            Size = new Size(430, 360);
-            StartPosition = FormStartPosition.CenterParent;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            BackColor = Color.WhiteSmoke;
+            AppTheme.StyleDialog(this, payId == null ? "Record Payment" : "Edit Payment", 470, 380);
 
             int cx = 160, w = 220;
             void Lbl(string t, int y) => Controls.Add(new Label { Text = t, Location = new Point(25, y + 3), AutoSize = true });
@@ -113,9 +109,10 @@ namespace HotelApp
             LoadReservations();
             if (payId != null) FillData(payId);
 
-            var btnSave = new Button { Text = "💾  บันทึก", Location = new Point(cx, 250), Size = new Size(100, 32), BackColor = Color.FromArgb(44, 90, 170), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            btnSave.FlatAppearance.BorderSize = 0;
-            var btnCancel = new Button { Text = "ยกเลิก", Location = new Point(268, 250), Size = new Size(80, 32), FlatStyle = FlatStyle.Flat };
+            var btnSave = AppTheme.CreateButton("  Save", AppTheme.Primary, AppTheme.TextOnPrimary, 110, 36);
+            btnSave.Location = new Point(cx, 260);
+            var btnCancel = AppTheme.CreateOutlineButton("Cancel", AppTheme.TextSecondary, 90, 36);
+            btnCancel.Location = new Point(278, 260);
             btnSave.Click += Save;
             btnCancel.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
             Controls.AddRange(new Control[] { btnSave, btnCancel });

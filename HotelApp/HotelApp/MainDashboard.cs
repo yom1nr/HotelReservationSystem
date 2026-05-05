@@ -1,6 +1,7 @@
 using System;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using MySql.Data.MySqlClient;
 
@@ -22,8 +23,8 @@ namespace HotelApp
             InitializeComponent();
 
             // ── แสดงชื่อโรงแรมและข้อมูลผู้ล็อกอิน ──
-            lblHotelName.Text = "🏨  Logic Grand Hotel";
-            lblPageTitle.Text = $"👤 {_staffName} ({_staffRole})";
+            lblHotelName.Text = "Logic Grand Hotel";
+            lblPageTitle.Text = $"{_staffName}  |  {_staffRole}";
 
             // ── Role-based: ซ่อนเมนู Staff ถ้าไม่ใช่ Admin ──
             if (!_staffRole.Equals("Admin", StringComparison.OrdinalIgnoreCase))
@@ -43,10 +44,11 @@ namespace HotelApp
                 if (_activeButton != null)
                 {
                     _activeButton.BackColor = Color.Transparent;
-                    _activeButton.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
+                    _activeButton.ForeColor = AppTheme.TextSidebar;
+                    _activeButton.Font = AppTheme.FontSidebar;
                     _activeButton = null;
                 }
-                lblPageTitle.Text = $"👤 {_staffName} ({_staffRole})";
+                lblPageTitle.Text = $"{_staffName}  |  {_staffRole}";
                 ShowDashboard();
             };
             form.TopLevel = false;
@@ -63,10 +65,12 @@ namespace HotelApp
             foreach (var b in all)
             {
                 b.BackColor = Color.Transparent;
-                b.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
+                b.ForeColor = AppTheme.TextSidebar;
+                b.Font = AppTheme.FontSidebar;
             }
-            btn.BackColor = Color.FromArgb(52, 73, 120);
-            btn.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+            btn.BackColor = Color.FromArgb(30, 59, 130, 246);
+            btn.ForeColor = AppTheme.SidebarActive;
+            btn.Font = AppTheme.FontSidebarBold;
             _activeButton = btn;
         }
 
@@ -81,41 +85,51 @@ namespace HotelApp
             {
                 Dock = DockStyle.Fill,
                 AutoScroll = true,
-                BackColor = Color.FromArgb(238, 242, 250),
-                Padding = new Padding(32, 24, 32, 24)
+                BackColor = AppTheme.BgMain,
+                Padding = new Padding(32, 28, 32, 28)
             };
 
             // ── Welcome banner ──
             var bannerPanel = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 80,
-                BackColor = Color.FromArgb(28, 37, 65),
-                Padding = new Padding(24, 0, 24, 0)
+                Height = 90,
+                BackColor = Color.Transparent,
+                Padding = new Padding(0)
             };
-            bannerPanel.Paint += (s, e) => RoundedPanelPaint(bannerPanel, e, 12, Color.FromArgb(28, 37, 65));
+            bannerPanel.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                var rect = new Rectangle(0, 0, bannerPanel.Width - 1, bannerPanel.Height - 1);
+                using var path = AppTheme.GetRoundedRect(rect, AppTheme.CardRadius);
+                using var gradientBrush = new LinearGradientBrush(
+                    rect, AppTheme.BgSidebar, Color.FromArgb(30, 64, 110), LinearGradientMode.Horizontal);
+                e.Graphics.FillPath(gradientBrush, path);
+            };
 
             var lblWelcome = new Label
             {
-                Text = $"Welcome, {_staffName}",
-                Font = new Font("Segoe UI", 18f, FontStyle.Bold),
+                Text = $"Welcome back, {_staffName}",
+                Font = new Font("Segoe UI", 20f, FontStyle.Bold),
                 ForeColor = Color.White,
-                Location = new Point(28, 14),
-                AutoSize = true
+                AutoSize = true,
+                Location = new Point(32, 18),
+                BackColor = Color.Transparent,
             };
             var lblDate = new Label
             {
                 Text = DateTime.Now.ToString("dddd, dd MMMM yyyy"),
-                Font = new Font("Segoe UI", 10f),
-                ForeColor = Color.FromArgb(160, 185, 230),
-                Location = new Point(28, 48),
-                AutoSize = true
+                Font = AppTheme.FontBody,
+                ForeColor = AppTheme.TextMuted,
+                AutoSize = true,
+                Location = new Point(32, 54),
+                BackColor = Color.Transparent,
             };
             bannerPanel.Controls.AddRange(new Control[] { lblWelcome, lblDate });
             outer.Controls.Add(bannerPanel);
 
             // spacer
-            outer.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 20, BackColor = Color.Transparent });
+            outer.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 24, BackColor = Color.Transparent });
 
             // ── Query stats from DB ──
             int totalRooms = 0, availableRooms = 0, occupiedRooms = 0, maintenanceRooms = 0;
@@ -144,7 +158,7 @@ namespace HotelApp
             var grid = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 320,
+                Height = 340,
                 ColumnCount = 4,
                 RowCount = 2,
                 BackColor = Color.Transparent,
@@ -157,23 +171,23 @@ namespace HotelApp
             grid.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
             grid.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
 
-            // Card definitions: (title, value, subtitle, iconLetter, bgColor, accentColor)
-            var cards = new (string title, string value, string sub, string icon, Color bg, Color accent)[]
+            // Card definitions: (title, value, subtitle, iconLetter, accentColor)
+            var cards = new (string title, string value, string sub, string icon, Color accent)[]
             {
-                ("Available Rooms",   $"{availableRooms}",          $"of {totalRooms} rooms",     "A",  Color.FromArgb(240, 253, 244), Color.FromArgb(22, 163, 74)),
-                ("Occupied",          $"{occupiedRooms}",           "rooms in use",               "O",  Color.FromArgb(254, 242, 242), Color.FromArgb(220, 38, 38)),
-                ("Maintenance",       $"{maintenanceRooms}",        "under repair",               "M",  Color.FromArgb(255, 251, 235), Color.FromArgb(202, 138, 4)),
-                ("Today Check-in",    $"{todayReservations}",       "reservations",               "C",  Color.FromArgb(239, 246, 255), Color.FromArgb(37, 99, 235)),
-                ("Pending",           $"{pendingReservations}",     "awaiting confirm",           "P",  Color.FromArgb(245, 243, 255), Color.FromArgb(124, 58, 237)),
-                ("Total Guests",      $"{totalGuests}",             "registered",                 "G",  Color.FromArgb(240, 249, 255), Color.FromArgb(14, 116, 144)),
-                ("Active Staff",      $"{totalStaff}",              "employees",                  "S",  Color.FromArgb(241, 245, 249), Color.FromArgb(71, 85, 105)),
-                ("Revenue",           $"{monthlyRevenue:N0} B",     "this month",                 "R",  Color.FromArgb(236, 253, 245), Color.FromArgb(5, 150, 105)),
+                ("Available Rooms",  $"{availableRooms}",       $"of {totalRooms} rooms",  "A", AppTheme.Success),
+                ("Occupied",         $"{occupiedRooms}",        "rooms in use",             "O", AppTheme.Danger),
+                ("Maintenance",      $"{maintenanceRooms}",     "under repair",             "M", AppTheme.Warning),
+                ("Today Check-in",   $"{todayReservations}",    "reservations",             "C", AppTheme.Primary),
+                ("Pending",          $"{pendingReservations}",  "awaiting confirm",         "P", AppTheme.Purple),
+                ("Total Guests",     $"{totalGuests}",          "registered",               "G", AppTheme.Info),
+                ("Active Staff",     $"{totalStaff}",           "employees",                "S", Color.FromArgb(71, 85, 105)),
+                ("Revenue",          $"{monthlyRevenue:N0} B",  "this month",               "R", AppTheme.SuccessDark),
             };
 
             for (int i = 0; i < cards.Length; i++)
             {
                 var c = cards[i];
-                grid.Controls.Add(CreateStatCard(c.title, c.value, c.sub, c.icon, c.bg, c.accent), i % 4, i / 4);
+                grid.Controls.Add(CreateStatCard(c.title, c.value, c.sub, c.icon, c.accent), i % 4, i / 4);
             }
 
             outer.Controls.Add(grid);
@@ -183,144 +197,128 @@ namespace HotelApp
             pnlContent.Controls.Add(outer);
         }
 
-        private Panel CreateStatCard(string title, string value, string subtitle, string iconLetter, Color bg, Color accent)
+        private Panel CreateStatCard(string title, string value, string subtitle, string iconLetter, Color accent)
         {
             var card = new Panel
             {
                 Dock = DockStyle.Fill,
                 Margin = new Padding(8),
-                BackColor = bg
+                BackColor = Color.Transparent,
             };
-            card.Paint += (s, e) => RoundedPanelPaint(card, e, 10, bg);
+            card.Paint += (s, e) => AppTheme.PaintRoundedPanel(card, e, AppTheme.CardRadius, AppTheme.BgCard);
 
             // ── Accent bar (left edge) ──
             var accentBar = new Panel
             {
-                Dock = DockStyle.Left,
-                Width = 5,
-                BackColor = accent
+                Location = new Point(2, 12),
+                Size = new Size(4, 40),
+                BackColor = accent,
             };
 
             // ── Icon circle ──
             var iconPanel = new Panel
             {
-                Size = new Size(44, 44),
-                Location = new Point(20, 16),
+                Size = new Size(46, 46),
+                Location = new Point(20, 18),
                 BackColor = Color.Transparent
             };
             iconPanel.Paint += (s, e) =>
             {
-                e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                using var brush = new System.Drawing.Drawing2D.LinearGradientBrush(
-                    iconPanel.ClientRectangle, accent, Color.FromArgb(180, accent.R, accent.G, accent.B),
-                    System.Drawing.Drawing2D.LinearGradientMode.ForwardDiagonal);
-                e.Graphics.FillEllipse(brush, 0, 0, 42, 42);
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using var bgBrush = new SolidBrush(Color.FromArgb(25, accent.R, accent.G, accent.B));
+                e.Graphics.FillEllipse(bgBrush, 0, 0, 44, 44);
 
                 using var font = new Font("Segoe UI", 16f, FontStyle.Bold);
+                using var textBrush = new SolidBrush(accent);
                 var sz = e.Graphics.MeasureString(iconLetter, font);
-                e.Graphics.DrawString(iconLetter, font, Brushes.White,
-                    (42 - sz.Width) / 2, (42 - sz.Height) / 2);
+                e.Graphics.DrawString(iconLetter, font, textBrush,
+                    (44 - sz.Width) / 2, (44 - sz.Height) / 2);
             };
 
             // ── Value label ──
             var lblValue = new Label
             {
                 Text = value,
-                Font = new Font("Segoe UI", 26f, FontStyle.Bold),
-                ForeColor = accent,
+                Font = AppTheme.FontBigNumber,
+                ForeColor = AppTheme.TextPrimary,
                 AutoSize = true,
-                Location = new Point(76, 8)
+                Location = new Point(78, 10),
+                BackColor = Color.Transparent,
             };
 
             // ── Title label ──
             var lblTitle = new Label
             {
                 Text = title,
-                Font = new Font("Segoe UI", 10f, FontStyle.Bold),
-                ForeColor = Color.FromArgb(55, 65, 81),
+                Font = AppTheme.FontBodyBold,
+                ForeColor = AppTheme.TextPrimary,
                 AutoSize = true,
-                Location = new Point(20, 72)
+                Location = new Point(20, 78),
+                BackColor = Color.Transparent,
             };
 
             // ── Subtitle ──
             var lblSub = new Label
             {
                 Text = subtitle,
-                Font = new Font("Segoe UI", 8.5f),
-                ForeColor = Color.FromArgb(130, 140, 155),
+                Font = AppTheme.FontCaption,
+                ForeColor = AppTheme.TextSecondary,
                 AutoSize = true,
-                Location = new Point(20, 95)
+                Location = new Point(20, 100),
+                BackColor = Color.Transparent,
             };
 
             card.Controls.AddRange(new Control[] { accentBar, iconPanel, lblValue, lblTitle, lblSub });
             return card;
         }
 
-        /// <summary>
-        /// Helper: วาด background สี่เหลี่ยมมุมมน
-        /// </summary>
-        private static void RoundedPanelPaint(Panel p, PaintEventArgs e, int radius, Color fill)
-        {
-            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            using var path = new System.Drawing.Drawing2D.GraphicsPath();
-            var r = new Rectangle(0, 0, p.Width - 1, p.Height - 1);
-            int d = radius * 2;
-            path.AddArc(r.X, r.Y, d, d, 180, 90);
-            path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-            path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
-            path.CloseFigure();
-            using var brush = new SolidBrush(fill);
-            e.Graphics.FillPath(brush, path);
-        }
-
         // ── Sidebar click handlers ────────────────────────────────────────────
         private void btnGuests_Click(object sender, EventArgs e)
         {
             SetActiveButton(btnGuests);
-            lblPageTitle.Text = "Guests — จัดการลูกค้า";
+            lblPageTitle.Text = "Guest Management";
             LoadFormIntoPanel(new FormGuest());
         }
 
         private void btnRooms_Click(object sender, EventArgs e)
         {
             SetActiveButton(btnRooms);
-            lblPageTitle.Text = "Rooms — ห้องพัก";
+            lblPageTitle.Text = "Room Management";
             LoadFormIntoPanel(new FormRoom());
         }
 
         private void btnRoomTypes_Click(object sender, EventArgs e)
         {
             SetActiveButton(btnRoomTypes);
-            lblPageTitle.Text = "Room Types — ประเภทห้องพัก";
+            lblPageTitle.Text = "Room Type Configuration";
             LoadFormIntoPanel(new FormRoomType());
         }
 
         private void btnReservations_Click(object sender, EventArgs e)
         {
             SetActiveButton(btnReservations);
-            lblPageTitle.Text = "Reservations — การจอง";
+            lblPageTitle.Text = "Reservation Management";
             LoadFormIntoPanel(new FormReservation());
         }
 
         private void btnPayments_Click(object sender, EventArgs e)
         {
             SetActiveButton(btnPayments);
-            lblPageTitle.Text = "Payments — การชำระเงิน";
+            lblPageTitle.Text = "Payment Processing";
             LoadFormIntoPanel(new FormPayment());
         }
 
         private void btnServices_Click(object sender, EventArgs e)
         {
             SetActiveButton(btnServices);
-            lblPageTitle.Text = "Services — บริการเสริม";
+            lblPageTitle.Text = "Service Catalog";
             LoadFormIntoPanel(new FormService());
         }
 
         private void btnStaff_Click(object sender, EventArgs e)
         {
             SetActiveButton(btnStaff);
-            lblPageTitle.Text = "Staff — จัดการพนักงาน";
+            lblPageTitle.Text = "Staff Administration";
             LoadFormIntoPanel(new FormStaff());
         }
     }
